@@ -124,11 +124,11 @@ description: "megaminx-scramble v1（スクランブルを作る・読む・上�
 
 ### Tests for User Story 1 (REQUIRED - write first, confirm they fail) ⚠️
 
-- [ ] T012 [P] [US1] `test/random.test.ts` を書く：`defaultRandom` が 0 以上 1 未満を返す、`vi.stubGlobal('crypto', undefined)`
+- [X] T012 [P] [US1] `test/random.test.ts` を書く：`defaultRandom` が 0 以上 1 未満を返す、`vi.stubGlobal('crypto', undefined)`
   で消すと `Error: crypto.getRandomValues is not available; pass a "random" function`（テストのあとで
   `vi.unstubAllGlobals()` で戻す）、`checkRandomValue`（`0`・`0.4999`・`0.999` は通る、`1`・`-0.1`・`NaN`・`Infinity` は
   `RangeError`、`'a'`・`undefined` は `TypeError`）
-- [ ] T013 [P] [US1] `test/scramble.test.ts` を書く（`scramble` は `../src/index.js` から）：
+- [X] T013 [P] [US1] `test/scramble.test.ts` を書く（`scramble` は `../src/index.js` から）：
   - 正解データ：`scrambles.json` のすべての組で `scramble({ style, random: 列 })` が一致し、列をちょうど使い切る
     （SC-001。呼ぶ回数が wca 70・roudai 64）
   - 形：既定は `'wca'`（7 行）、`'roudai'` は 8 行で各行の 3・4 手目だけが 1/5 回転、各行の最後が前の `D` の向きに合う、
@@ -143,9 +143,9 @@ description: "megaminx-scramble v1（スクランブルを作る・読む・上�
 
 ### Implementation for User Story 1
 
-- [ ] T014 [US1] `src/random.ts` に `defaultRandom`（`crypto` が無ければ呼んだときに `Error`）と `checkRandomValue` を作り、
+- [X] T014 [US1] `src/random.ts` に `defaultRandom`（`crypto` が無ければ呼んだときに `Error`）と `checkRandomValue` を作り、
   T012 を通す
-- [ ] T015 [US1] `src/scramble.ts` に `scramble(options?)` を作り（`wca-scramble.js` の `megaminx()`・`lineText()` を
+- [X] T015 [US1] `src/scramble.ts` に `scramble(options?)` を作り（`wca-scramble.js` の `megaminx()`・`lineText()` を
   書き写す。research.md の R1・R5。設定は `checkOptions(options, ['style', 'random'])`）、`src/index.ts` で `scramble` と
   型 `ScrambleStyle`・`ScrambleOptions` を export する（contracts/api.md）。T013 を通す
 
