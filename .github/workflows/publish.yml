@@ -1,0 +1,35 @@
+name: Publish
+
+# GitHub で Release を公開（published）すると、npm に承認待ちの版として送る（npm stage publish）。
+# npmjs.com で 2 段階認証をして承認するまで、その版はインストールできない（docs/releasing.md）。
+# npm の Trusted Publishing（OIDC）を使うので、トークンもワンタイムパスワードも要らない。
+# Trusted Publisher の設定では「Allow npm publish」を外したままにする（直接の公開を許さない）。
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.x
+          registry-url: https://registry.npmjs.org
+          cache: npm
+      - run: npm ci
+      - name: Tag matches package.json version
+        run: |
+          version="v$(node -p "require('./package.json').version")"
+          if [ "$version" != "$GITHUB_REF_NAME" ]; then
+            echo "Tag $GITHUB_REF_NAME does not match package.json version $version"
+            exit 1
+          fi
+      - run: npm --version
+      # ビルド・型の確認・テストは prepublishOnly で走る
+      - run: npm stage publish
