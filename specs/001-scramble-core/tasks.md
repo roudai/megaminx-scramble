@@ -189,14 +189,14 @@ megaminx-image の `stickerColors({ alg })` と 26 色が一致する
 
 ### Tests for User Story 3 (REQUIRED - write first, confirm they fail) ⚠️
 
-- [ ] T018 [P] [US3] `test/state.test.ts` を書く（`parseMoves`・`solved`・`applyPerm`・`applyMoves`）：
+- [X] T018 [P] [US3] `test/state.test.ts` を書く（`parseMoves`・`solved`・`applyPerm`・`applyMoves`）：
   - 正解データ：`states.json` のすべてで `applyMoves(solved(), parseMoves(moves))` が `state` と一致
   - 置換の性質：`PERM` の `R`・`D`・`U` はどれも 0〜131 の並べ替えで、`applyPerm` で 5 回当てると元に戻る。`R` は L 層を、
     `D` は U 層を動かさない（`FACE_OF` と `TOP` は使わず、`states.json` の `R++`・`D+ U` などで確かめてもよい）
   - `parseMoves`：10 種類の手の `turns`（data-model.md の表）、空・空白だけは `[]`、改行・タブ・全角の空白で区切れる、
     読めない手（`R2`・`U2`・`U1`・`R+++`・`r++`・`F`・`R＋＋`・`U’`・`R++D--`）は
     `SyntaxError: Invalid move: "…" (at position N)`（N は元の文字列の 0 から数えた位置。前に空白があるときも確かめる）
-- [ ] T019 [P] [US3] `test/top-state.test.ts` を書く（`topState` は `../src/index.js` から）：
+- [X] T019 [P] [US3] `test/top-state.test.ts` を書く（`topState` は `../src/index.js` から）：
   - 正解データ（SC-002）：`states.json` のすべてで `topState(moves)` が、`state` から
     `DEFAULT_SCHEME[FACE_OF[state[TOP[j]]]]` で作った 26 色と一致
   - 空の手順は、megaminx-image の `stickerColors()`（何も指定しない）と同じ 26 色
@@ -208,7 +208,7 @@ megaminx-image の `stickerColors({ alg })` と 26 色が一致する
     でない → `TypeError: "scheme" must be an object`、`{ scheme: undefined }` は既定の配色
   - 手順が文字列でない → `TypeError: Moves must be a string`、設定がオブジェクトでない（`topState('', 5)`）→
     `Options must be an object`、知らない設定の名前 → `Unknown option`
-- [ ] T020 [P] [US3] `test/cross-check.test.ts` を書く（原則 IV・SC-003。`solved`・`applyPerm`・`topColors`）：決まった種の
+- [X] T020 [P] [US3] `test/cross-check.test.ts` を書く（原則 IV・SC-003。`solved`・`applyPerm`・`topColors`）：決まった種の
   擬似乱数で、12 面の面の回転を 1〜25 手並べた手順を 1000 通り作り、`face-moves.json` の置換を `applyPerm` で当てて
   `topColors(…, DEFAULT_SCHEME)` で取り出した 26 色と、同じ手順を megaminx-image の記法にした
   `stickerColors({ alg })` が一致する。記法は 1 回 `X`・2 回 `X2`・3 回 `X2'`・4 回 `X'`（megaminx-image の README の
@@ -218,12 +218,12 @@ megaminx-image の `stickerColors({ alg })` と 26 色が一致する
 
 ### Implementation for User Story 3
 
-- [ ] T021 [US3] `src/parse.ts` に `parseMoves` を足す（contracts/notation.md の「上面の状態の手順」。位置は元の文字列の位置）
-- [ ] T022 [US3] `src/state.ts` に `solved`・`applyPerm`・`applyMoves`（`PERM` の 2〜4 回は読み込んだときに作っておく）・
+- [X] T021 [US3] `src/parse.ts` に `parseMoves` を足す（contracts/notation.md の「上面の状態の手順」。位置は元の文字列の位置）
+- [X] T022 [US3] `src/state.ts` に `solved`・`applyPerm`・`applyMoves`（`PERM` の 2〜4 回は読み込んだときに作っておく）・
   `topColors` を作る。T018・T020 を通す
-- [ ] T023 [US3] `src/validate.ts` に `normalizeScheme` を足す（research.md の R6。12 面は `Object.keys(DEFAULT_SCHEME)`、
+- [X] T023 [US3] `src/validate.ts` に `normalizeScheme` を足す（research.md の R6。12 面は `Object.keys(DEFAULT_SCHEME)`、
   色は `COLOR_CODES` のキーか `/^#[0-9a-fA-F]{6}$/`、16 進は小文字に）
-- [ ] T024 [US3] `src/state.ts` に `topState(moves, options?)` を作り（設定は `checkOptions(options, ['scheme'])`、既定は
+- [X] T024 [US3] `src/state.ts` に `topState(moves, options?)` を作り（設定は `checkOptions(options, ['scheme'])`、既定は
   `DEFAULT_SCHEME`）、`src/index.ts` で `topState` と型 `TopStateOptions`・`TopState` を export する。T019 を通す
 
 **Checkpoint**: `npx vitest run test/state.test.ts test/top-state.test.ts test/cross-check.test.ts` が通る

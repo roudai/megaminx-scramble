@@ -42,3 +42,35 @@ export function scrambleStyle(text: string): ScrambleStyle {
     `Expected ${STYLES.wca.lines} lines (wca) or ${STYLES.roudai.lines} lines (roudai), got ${lines.length}`,
   );
 }
+
+// ---- Pochmann 記法の手順（contracts/notation.md の「上面の状態の手順」）----
+
+/** 手：どの回し方（R・D・U）を、1/5 回転で何回（時計回りに数えて 1〜4） */
+export interface Move {
+  readonly axis: 'R' | 'D' | 'U';
+  readonly turns: 1 | 2 | 3 | 4;
+}
+
+const MOVES: Readonly<Record<string, Move>> = {
+  'R+': { axis: 'R', turns: 1 },
+  'R++': { axis: 'R', turns: 2 },
+  'R--': { axis: 'R', turns: 3 },
+  'R-': { axis: 'R', turns: 4 },
+  'D+': { axis: 'D', turns: 1 },
+  'D++': { axis: 'D', turns: 2 },
+  'D--': { axis: 'D', turns: 3 },
+  'D-': { axis: 'D', turns: 4 },
+  U: { axis: 'U', turns: 1 },
+  "U'": { axis: 'U', turns: 4 },
+};
+
+/** 空白（\s）の並びで区切った手順を手の列にする。読めない手は SyntaxError（元の文字列の 0 から数えた位置つき） */
+export function parseMoves(text: string): Move[] {
+  const moves: Move[] = [];
+  for (const m of text.matchAll(/\S+/g)) {
+    const move = Object.prototype.hasOwnProperty.call(MOVES, m[0]) ? MOVES[m[0]] : undefined;
+    if (!move) throw new SyntaxError(`Invalid move: ${JSON.stringify(m[0])} (at position ${m.index})`);
+    moves.push(move);
+  }
+  return moves;
+}
