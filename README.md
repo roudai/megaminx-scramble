@@ -1,5 +1,7 @@
 # megaminx-scramble
 
+English | [日本語](https://github.com/roudai/megaminx-scramble/blob/main/README.ja.md)
+
 Generate **Megaminx scrambles** — the official WCA style and the Roudai style — and get the **U face state
 after a scramble** (the U face and the top row of the five side faces) in a form you can pass straight to
 [megaminx-image](https://github.com/roudai/megaminx-image) to draw it. Works the same in Node.js and in the
@@ -50,7 +52,7 @@ scramble({ style: 'roudai' });  // Roudai style
 
 A scramble is a string. Lines are joined with `\n`, and moves are separated by one space.
 
-| Style | Lines | Each line | Quarter turns (`R+` `R-` `D+` `D-`) |
+| Style | Lines | Each line | 1/5 turns (`R+` `R-` `D+` `D-`) |
 |---|---|---|---|
 | `'wca'` | 7 | `R` and `D` alternately, 10 moves (starting with `R`), then `U` or `U'` | none |
 | `'roudai'` | 8 | `R` and `D` alternately, 8 moves (starting with `R`), then `U` or `U'` | the 3rd and 4th moves of each line |
@@ -83,7 +85,7 @@ R-- D++ R+ D+ R-- D-- R-- D-- U'
 R-- D++ R- D- R-- D-- R-- D-- U'
 ```
 
-The Roudai style mixes in quarter turns, which mix the edge orientation much faster than double turns alone.
+The Roudai style mixes in 1/5 turns, which mix the edge orientation much faster than 2/5 turns alone.
 In the website's simulation, its 72 moves mix the edge orientation about as much as 110 WCA moves, and the
 color connections about as much as 95 WCA moves (the WCA style itself has 77 moves). See
 [the explanation on the website](https://megaminx.roudai.net/scramble) (in English and Japanese). In the

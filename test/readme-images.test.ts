@@ -18,9 +18,17 @@ test.each(Object.keys(images))('%s が作り直したものと同じ', (name) =>
   expect(readFileSync(new URL(name, dir), 'utf8')).toBe(images[name] + '\n');
 });
 
-test('README に、画像のもとにしたスクランブルがそのまま載っている', () => {
-  const readme = readFileSync(new URL('../README.md', import.meta.url), 'utf8');
+test.each(['README.md', 'README.ja.md'])('%s に、画像のもとにしたスクランブルと画像がそのまま載っている', (file) => {
+  const readme = readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
   const s: { wca: string; roudai: string } = readmeScrambles({ scramble });
   expect(readme).toContain(s.wca);
   expect(readme).toContain(s.roudai);
+  for (const name of Object.keys(images)) expect(readme).toContain(`docs/images/${name}`);
+});
+
+test('README.md と README.ja.md が互いにリンクしている', () => {
+  const en = readFileSync(new URL('../README.md', import.meta.url), 'utf8');
+  const ja = readFileSync(new URL('../README.ja.md', import.meta.url), 'utf8');
+  expect(en).toContain('English | [日本語](https://github.com/roudai/megaminx-scramble/blob/main/README.ja.md)');
+  expect(ja).toContain('[English](README.md) | 日本語');
 });
