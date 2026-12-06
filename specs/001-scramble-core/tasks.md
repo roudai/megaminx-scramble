@@ -43,7 +43,7 @@ description: "megaminx-scramble v1（スクランブルを作る・読む・上�
 
 **Purpose**: パッケージとテストの道具を用意する（research.md の R9）
 
-- [ ] T001 `package.json` を作る：`name: "megaminx-scramble"`・`version: "1.0.0"`・`description`（英語）・`keywords`・
+- [X] T001 `package.json` を作る：`name: "megaminx-scramble"`・`version: "1.0.0"`・`description`（英語）・`keywords`・
   `license: "MIT"`・`author: "roudai"`・`repository`（`git+https://github.com/roudai/megaminx-scramble.git`）・
   `type: "module"`・`engines.node: ">=22.12"`・`sideEffects: false`・`files: ["dist", "LICENSE", "README.md"]`・
   `exports` に `"."`（`types: ./dist/index.d.ts`・`default: ./dist/index.js`）と `"./package.json"` だけ。
@@ -54,17 +54,17 @@ description: "megaminx-scramble v1（スクランブルを作る・読む・上�
   `export:site`（`node scripts/export-from-site.mjs`）・
   `build:readme-images`（`npm run build && node scripts/build-readme-images.mjs`）・
   `prepublishOnly`（`npm run build && npm run typecheck && npm test`）。`npm install` を実行する
-- [ ] T002 [P] `LICENSE`（MIT、著作者 roudai、2026）と `.gitignore`（`node_modules/`・`dist/`・`test-results/`・
+- [X] T002 [P] `LICENSE`（MIT、著作者 roudai、2026）と `.gitignore`（`node_modules/`・`dist/`・`test-results/`・
   `playwright-report/`）を作る
-- [ ] T003 [P] `tsconfig.json` と `tsconfig.build.json` を `../megaminx-image/tsconfig*.json` と同じ形で作る
+- [X] T003 [P] `tsconfig.json` と `tsconfig.build.json` を `../megaminx-image/tsconfig*.json` と同じ形で作る
   （`strict`・`target: ES2020`・`module`/`moduleResolution: NodeNext`・`verbatimModuleSyntax`。`tsconfig.json` は
   `src`・`test`・`vitest.config.ts` を含む。build は `src` だけ、`outDir: dist`・`declaration: true`）
-- [ ] T004 [P] テストの道具を作る：`vitest.config.ts`（`test/**/*.test.ts`、環境は node、`passWithNoTests: true`）と、
+- [X] T004 [P] テストの道具を作る：`vitest.config.ts`（`test/**/*.test.ts`、環境は node、`passWithNoTests: true`）と、
   `test/browser/` の `playwright.config.ts`・`serve.mjs`・`blank.html`（`../megaminx-image/test/browser/` の同じ名前の
   ファイルを元にする。ポートは megaminx-image の 4178 と重ならないよう **4179**、`testMatch: '*.spec.ts'`、
   Chromium・Firefox・WebKit の 3 つ。`blank.html` の題は `megaminx-scramble browser test`）。テスト（`*.spec.ts`）は
   T030 で作る
-- [ ] T005 [P] `.github/workflows/ci.yml` を作る（原則の「開発の流れと品質ゲート」）。プルリクエストと main への push で、
+- [X] T005 [P] `.github/workflows/ci.yml` を作る（原則の「開発の流れと品質ゲート」）。プルリクエストと main への push で、
   Node.js 22.x と 24.x の両方で：`npm ci` → `npm run build` → `npm run typecheck` → `npm test`
   → 実行時の依存が megaminx-image だけかの確認（`node -e "const d=Object.keys(require('./package.json').dependencies||{});process.exit(d.length===1&&d[0]==='megaminx-image'?0:1)"`）
   → `npx playwright install --with-deps` → `npm run test:browser`

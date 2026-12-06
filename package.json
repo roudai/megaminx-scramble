@@ -1,0 +1,53 @@
+{
+  "name": "megaminx-scramble",
+  "version": "1.0.0",
+  "description": "Megaminx scrambles (WCA and Roudai style) and the U face state after them, ready for megaminx-image.",
+  "keywords": [
+    "megaminx",
+    "scramble",
+    "wca",
+    "cubing",
+    "speedcubing"
+  ],
+  "license": "MIT",
+  "author": "roudai",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/roudai/megaminx-scramble.git"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "sideEffects": false,
+  "files": [
+    "dist",
+    "LICENSE",
+    "README.md"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "test:browser": "npm run build && playwright test -c test/browser --pass-with-no-tests",
+    "export:site": "node scripts/export-from-site.mjs",
+    "build:readme-images": "npm run build && node scripts/build-readme-images.mjs",
+    "prepublishOnly": "npm run build && npm run typecheck && npm test"
+  },
+  "dependencies": {
+    "megaminx-image": "^1.2.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.1",
+    "@types/node": "^24.0.0",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.1"
+  }
+}
