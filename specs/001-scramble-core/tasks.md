@@ -234,30 +234,30 @@ megaminx-image の `stickerColors({ alg })` と 26 色が一致する
 
 **Purpose**: ストーリーをまたぐ確かめ・ブラウザ・文書
 
-- [ ] T025 [P] `test/round-trip.test.ts` を書いて通す（SC-004。US1〜US3 がすべて要る）：決まった種の擬似乱数で両方の形式の
+- [X] T025 [P] `test/round-trip.test.ts` を書いて通す（SC-004。US1〜US3 がすべて要る）：決まった種の擬似乱数で両方の形式の
   スクランブルを合わせて 10000 個作り、どれも `scrambleStyle` で作った形式と判定され、`topState` がエラーにならず、
   その結果を megaminx-image の `svg({ state })` に渡してもエラーにならない
-- [ ] T026 [P] `test/package.test.ts` を書いて通す：`dependencies` が megaminx-image だけ、`exports` が `"."` と
+- [X] T026 [P] `test/package.test.ts` を書いて通す：`dependencies` が megaminx-image だけ、`exports` が `"."` と
   `"./package.json"` だけ、`src/index.ts` から export される値が `scramble`・`scrambleStyle`・`topState` の 3 つだけ
   （原則 III・VI、FR-016）
-- [ ] T027 `scripts/readme-images.mjs` を作る（`../megaminx-image/scripts/readme-images.mjs` と同じ形。research.md の R8）：
+- [X] T027 `scripts/readme-images.mjs` を作る（`../megaminx-image/scripts/readme-images.mjs` と同じ形。research.md の R8）：
   `readmeImages({ scramble, topState, svg })` が `{ 'wca.svg': …, 'roudai.svg': … }` を返す。決まった乱数の列
   （スクリプトの中の数の配列）で両方の形式のスクランブルを作り、`topState` を megaminx-image の `svg({ state })` に渡す
-- [ ] T028 `test/readme-images.test.ts` を書く（`../megaminx-image/test/readme-images.test.ts` と同じ形）：`docs/images/` の
+- [X] T028 `test/readme-images.test.ts` を書く（`../megaminx-image/test/readme-images.test.ts` と同じ形）：`docs/images/` の
   ファイルがちょうど `readmeImages` の結果だけで、中身が同じ（末尾に改行 1 つ）。**失敗することを確かめる**（まだ画像が無い）
-- [ ] T029 `scripts/build-readme-images.mjs`（`dist/` と megaminx-image を読み、`readmeImages` の結果を `docs/images/` に
+- [X] T029 `scripts/build-readme-images.mjs`（`dist/` と megaminx-image を読み、`readmeImages` の結果を `docs/images/` に
   書く）を作り、`npm run build:readme-images` で画像を作ってリポジトリに入れる。T028 を通す
-- [ ] T030 `test/browser/scramble.spec.ts` を書いて通す（research.md の R9）：`/test/browser/blank.html` を開き、
+- [X] T030 `test/browser/scramble.spec.ts` を書いて通す（research.md の R9）：`/test/browser/blank.html` を開き、
   `<script type="importmap">{"imports":{"megaminx-image":"/node_modules/megaminx-image/dist/index.js"}}</script>` を
   入れてから `/dist/index.js` を `import()` する（page.setContent か page.evaluate で）。ブラウザ 3 種で、
   `scrambles.json`・`states.json` の一部（各 10 組。`topState` の結果を T019 と同じ作り方の 26 色と比べる）が一致すること、
   `random` を渡さない `scramble()` が 7 行の文字列を返すこと、`topState` の結果で megaminx-image の `svg()` が `<svg` で
   始まる文字列を返すことを確かめる。`npm run test:browser` を通す
-- [ ] T031 `README.md`（英語）を書く（原則 IX・FR-020）：インストール、`scramble`（2 つの形式と、サイトの名前 `'new'`
+- [X] T031 `README.md`（英語）を書く（原則 IX・FR-020）：インストール、`scramble`（2 つの形式と、サイトの名前 `'new'`
   との対応、Roudai 式の説明のページ https://megaminx.roudai.net/scramble へのリンク）、乱数の渡し方（seed 付きの乱数の例）、
   `scrambleStyle`、`topState`（上面の見方と、センターが元の U の色とは限らないこと）、megaminx-image と組み合わせた
   使い方と `docs/images/` の画像、エラーの表（contracts/api.md）、版の決まり（何を変えるとメジャー版か。原則 VI）、ライセンス
-- [ ] T032 quickstart.md の手順をすべて実行して、書いてあるとおりの結果になることを確かめる（原則の品質ゲートの
+- [X] T032 quickstart.md の手順をすべて実行して、書いてあるとおりの結果になることを確かめる（原則の品質ゲートの
   `npm run build`・`npm run typecheck`・`npm test`・`npm run test:browser`・README の画像の確認を含む）。あわせて CI の
   依存の確認のコマンドを手元でも実行する。違えば quickstart.md か実装を直す
 
