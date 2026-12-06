@@ -78,7 +78,7 @@ description: "megaminx-scramble v1（スクランブルを作る・読む・上�
 
 **Purpose**: サイトから置換の表と正解データを書き出す。形式の定義と設定の検証の共通部分。ここが終わるまでストーリーに進まない
 
-- [ ] T006 `scripts/export-from-site.mjs` を作る（research.md の R2・R3・R4、data-model.md）。`SITE_REPO`（既定
+- [X] T006 `scripts/export-from-site.mjs` を作る（research.md の R2・R3・R4、data-model.md）。`SITE_REPO`（既定
   `../MegaminxImageEditor`）から `createRequire` で `js/wca-scramble.js` と `tools/scramble-sim.js` を読み込み、
   `git -C <SITE> rev-parse HEAD` で commit を得る（`../megaminx-image/scripts/export-from-site.mjs` と同じやり方）。
   次を書き出す（どれも「生成。手で直さない」とファイルの先頭か `site` に書く）：
@@ -101,16 +101,16 @@ description: "megaminx-scramble v1（スクランブルを作る・読む・上�
   書き出したあと、スクリプトの中で「`PERM` と `face-moves.json` の表で当てた結果が、全部の手（1〜4 回）でサイトの
   `apply` と同じ」こと、`TOP` が 26 個で重ならないことを確かめ、違えば書き出さずに止まる。
   実行して生成したファイルもリポジトリに入れる
-- [ ] T007 [P] `test/helpers/golden.ts`（正解データの読み込みと型）と `test/helpers/random.ts`（配列の数を順に返し、
+- [X] T007 [P] `test/helpers/golden.ts`（正解データの読み込みと型）と `test/helpers/random.ts`（配列の数を順に返し、
   呼ばれた回数を数える乱数の関数。使い切ったら投げる）を作る
-- [ ] T008 [P] `test/styles.test.ts` を書く：`STYLES` の `wca` は 7 行・10 手・1/5 回転なし、`roudai` は 8 行・8 手・
+- [X] T008 [P] `test/styles.test.ts` を書く：`STYLES` の `wca` は 7 行・10 手・1/5 回転なし、`roudai` は 8 行・8 手・
   2 と 3、`new66` は 6 行・10 手・0・1・4・5。サイトの `wca-scramble.js` の `STYLES` と同じ値（data-model.md）。
   **失敗することを確かめる**
-- [ ] T009 [P] `test/options.test.ts` を書く（`checkOptions`）：`undefined` は `{}`、オブジェクトでない（数・文字列・
+- [X] T009 [P] `test/options.test.ts` を書く（`checkOptions`）：`undefined` は `{}`、オブジェクトでない（数・文字列・
   `null`・配列）は `TypeError: Options must be an object (got …)`、知らない名前は `TypeError: Unknown option: "…"`、
   値が `undefined` の項目は指定しないのと同じ（contracts/api.md）。**失敗することを確かめる**
-- [ ] T010 `src/styles.ts` に `STYLES` を作り、T008 を通す
-- [ ] T011 `src/validate.ts` に `checkOptions` を作り、T009 を通す
+- [X] T010 `src/styles.ts` に `STYLES` を作り、T008 を通す
+- [X] T011 `src/validate.ts` に `checkOptions` を作り、T009 を通す
 
 **Checkpoint**: `npm run export:site` で表と正解データができ、`npx vitest run test/styles.test.ts test/options.test.ts` が通る
 
