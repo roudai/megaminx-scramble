@@ -161,7 +161,7 @@ description: "megaminx-scramble v1（スクランブルを作る・読む・上�
 
 ### Tests for User Story 2 (REQUIRED - write first, confirm they fail) ⚠️
 
-- [ ] T016 [P] [US2] `test/parse.test.ts` を書く（`scrambleStyle` は `../src/index.js` から）：
+- [X] T016 [P] [US2] `test/parse.test.ts` を書く（`scrambleStyle` は `../src/index.js` から）：
   - 正解データ：`parse.json` のすべてで、サイトの `'wca'` → `'wca'`、`'new'` → `'roudai'`、`'new66'` →
     `SyntaxError: The old 6-line Roudai style is not supported`、`null` → `SyntaxError`
   - 文：空・空白だけ → `Scramble is empty`、行の数（5 行）→ `Expected 7 lines (wca) or 8 lines (roudai), got 5`、
@@ -173,7 +173,7 @@ description: "megaminx-scramble v1（スクランブルを作る・読む・上�
 
 ### Implementation for User Story 2
 
-- [ ] T017 [US2] `src/parse.ts` に `scrambleStyle(text)` を作り（contracts/notation.md の「読むとき」の手順。形式ごとの
+- [X] T017 [US2] `src/parse.ts` に `scrambleStyle(text)` を作り（contracts/notation.md の「読むとき」の手順。形式ごとの
   行の正規表現は `STYLES` から作る。サイトの `lineRe` と同じ形）、`src/index.ts` で export する。T016 を通す
 
 **Checkpoint**: `npx vitest run test/parse.test.ts` が通る
