@@ -1,50 +1,221 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+<!--
+Sync Impact Report
+- Version change: (template, unversioned) → 1.0.0
+- Modified principles: すべて新規（テンプレートのプレースホルダーを置き換え）
+  - I. 既存のサイトと同じ結果（最優先）
+  - II. 同じ乱数なら同じ結果
+  - III. 依存は megaminx-image だけ・どこでも動く
+  - IV. 上面の状態は megaminx-image にそのまま渡せる形
+  - V. テストを先に（譲れない）
+  - VI. 小さく安定した公開の API
+  - VII. 間違いはエラーにする
+  - VIII. 必要なものだけ作る
+  - IX. 文書
+- Added sections: 前提と対象範囲 / 開発の流れと品質ゲート / Governance
+- Removed sections: なし
+- Templates:
+  - ✅ .specify/templates/tasks-template.md（テストを「任意」から「必須・先に書く」へ）
+  - ✅ .specify/templates/plan-template.md（Constitution Check に原則ごとの確認項目を追加）
+  - ✅ .specify/templates/spec-template.md（変更不要：原則と矛盾する必須項目なし）
+  - ✅ .specify/templates/commands/*.md（存在しない）
+  - ⚠ README.md（まだ無い。ライブラリの中身ができてから原則 IX に沿って書く）
+- Deferred TODOs: なし
+-->
+
+# megaminx-scramble Constitution
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. 既存のサイトと同じ結果（最優先）
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+- スクランブルの形（行数・1 行の手数・どの手が 1/5 回転か・行の最後の U / U' の決め方・
+  文字列の書き方）は、Web サイト「Megaminx Image Editor」の `js/wca-scramble.js` と
+  同じでなければならない（MUST）。同じ乱数の列を渡したら、サイトと 1 文字も違わない
+  スクランブルを出さなければならない（MUST。乱数の使い方は原則 II）。
+- 手順を当てたあとの状態（132 枚のステッカーの置換）は、サイトの `tools/scramble-sim.js` と
+  同じでなければならない（MUST）。
+- サイトのリポジトリから書き出した期待値（乱数の列とスクランブルの組、手順と状態の組）を
+  正とし、テストで常に確かめなければならない（MUST）。
+- サイトと違う結果にしたいときは、原則の変更（Governance の手順）として理由を残してから
+  変えなければならない（MUST）。黙って変えてはならない（MUST NOT）。
+- ここでいう「結果」は、スクランブルの形と状態だけである。次のサイトとの違いは「結果」に
+  含めない: 乱数の出どころ（既定の乱数が無いときの扱い。原則 II）、公開の形式の名前
+  （原則 VI）、間違った入力をエラーにすること（サイトでは既定の値に置き換えたり `null` を
+  返したりするところ。原則 VII）。
+- 原則どうしがぶつかったときは、この原則を優先する。
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+**なぜ**: このパッケージはサイトのスクランブルの処理を切り出したものであり、利用者は
+「サイトと同じスクランブル」を前提にする。とくに Roudai 式はサイトの説明のページと
+シミュレーションで決めた形なので、少しでもずれると別のスクランブルになってしまう。
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+### II. 同じ乱数なら同じ結果
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+- スクランブルを作る関数は、乱数の関数（0 以上 1 未満の数を返す）を外から受け取れなければ
+  ならない（MUST）。同じ乱数の列なら、同じスクランブルを返さなければならない（MUST）。
+- 乱数の使い方はサイトと同じに固定する（MUST）。1 行につき R・D の手数と同じ回数だけ
+  （wca は 10 回、roudai は 8 回）先頭の手から順に呼び、`< 0.5` なら時計回り（+）、そうでなければ
+  反時計回り（-）とする。行の最後の U / U' のためには呼ばない（すぐ前の D の向きで決まる）。
+- 乱数の関数を渡さないときは `crypto.getRandomValues` を使う（MUST）。それが無い環境では
+  `Math.random` に切り替えず、エラーにしなければならない（MUST）。
+- 乱数と時刻は、スクランブルを作るところ以外で使ってはならない（MUST NOT）。手順から状態を
+  計算する処理は、同じ入力なら必ず同じ出力でなければならない（MUST）。
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+**なぜ**: 乱数を外から渡せれば、seed 付きの乱数で同じスクランブルを作り直せ、テストも
+決まった値で書ける。乱数の使い方まで固定しないと、同じ seed でも版によって違うスクランブルに
+なる。`crypto` が無いのは前提の環境（原則 III）から外れた誤りなので、質の低い乱数で黙って
+続けるより、止めて知らせるほうがよい。
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+### III. 依存は megaminx-image だけ・どこでも動く
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+- 実行時の依存（`dependencies`）は megaminx-image だけとする（MUST）。ほかの依存を
+  足してはならない（MUST NOT）。
+- megaminx-image は公開の API（パッケージの `exports` にある入口）だけを使わなければならない
+  （MUST）。内部のファイルを直接読んだり、その中身を写したりしてはならない（MUST NOT）。
+- 配色・色のコードは megaminx-image のものをそのまま使い、このパッケージで同じ表を
+  持ってはならない（MUST NOT）。
+- DOM や canvas に依存せず、Node.js でもブラウザでも同じように動かなければならない（MUST）。
+  画像を描く処理を持ってはならない（MUST NOT。描くのは megaminx-image に任せる）。
+- 型定義（TypeScript の `.d.ts`）を付けなければならない（MUST）。
+- モジュールの形式（ESM だけ）と対応する Node.js の版（22.12 以上）は megaminx-image に
+  そろえる（MUST）。
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+**なぜ**: 依存が少ないほど、入れる側の負担・脆弱性・壊れる原因が減る。megaminx-image の
+内部に頼ると、あちらの内部の変更（パッチ版でもありうる）でこちらが壊れる。配色を二重に
+持つと、片方だけ直したときに色がずれる。
+
+### IV. 上面の状態は megaminx-image にそのまま渡せる形
+
+- 上面の状態は、megaminx-image のステッカーの並び順（README の「Sticker order」）で 26 個の
+  色（megaminx-image の `Color`。1 文字の色のコードか `#rrggbb`）の配列として返さなければ
+  ならない（MUST）。megaminx-image の `svg()` などの
+  `state` オプションに、そのまま渡せなければならない（MUST）。
+- 配色は megaminx-image と同じ形の `scheme` で変えられ、既定は megaminx-image の
+  `DEFAULT_SCHEME` とする（MUST）。スクランブルのあとは 12 面のどの色も上面に来うるので、
+  `scheme` は 12 面すべての色を持っていなければならない（MUST）。
+- 上面とは、スクランブルのあいだ動かない向き（`scramble-sim.js` と同じ見方）で U の位置に
+  ある 26 枚とする（MUST）。R は U のセンターも動かすので、上面のセンターの色が元の U の
+  色とは限らないことを文書に書かなければならない（MUST）。
+- 26 枚の取り出し方はサイトに正とするものが無いので、megaminx-image と照らし合わせる
+  テストで確かめなければならない（MUST）。面の回転（`scramble-sim.js` の `fR` などと、
+  megaminx-image の記法の `R` など。12 面すべてを含む）を並べた手順について、このパッケージの
+  結果が megaminx-image の `stickerColors()` と一致することを確かめる。U だけの手順では
+  上面の 11 枚が同じ色になり並び順の取り違えが見えないので、それだけで済ませてはならない
+  （MUST NOT）。面の回転はテストのための内部の処理とし、公開しない（原則 VI・VIII）。
+
+**なぜ**: 利用者は「スクランブルのあとの上面の画像」を megaminx-image で作ることを目的にする。
+受け渡しの形が合っていれば、変換のコードを書かずに済む。132 枚から 26 枚への対応は新しく作る
+部分なので、向き（どの面が下か・頂点の順番・側面の 3 枚の左右）の取り違えを、どのステッカーも
+見分けられる手順での照らし合わせで防ぐ。
+
+### V. テストを先に（譲れない）
+
+- 機能を足す・直すときは、先にテストを書き、失敗することを確かめてから作らなければならない
+  （MUST）。
+- 不具合を直すときは、その不具合を再現するテストを足さなければならない（MUST）。
+- 次のテストを必ず持たなければならない（MUST）。
+  - サイトから書き出した期待値のテスト（原則 I）
+  - 決まった乱数の列で決まったスクランブルになるテスト（原則 II）
+  - megaminx-image との照らし合わせのテスト（原則 IV）
+  - 読めない手順・間違った引数がエラーになるテスト（原則 VII）
+
+**なぜ**: 原則 I の「サイトと同じ」と原則 IV の「そのまま渡せる」はテストでしか保証できない。
+先に失敗を見ることで、テストが本当にその振る舞いを確かめていることが分かり、同じ不具合の
+再発も防げる。
+
+### VI. 小さく安定した公開の API
+
+- 公開する関数・オプション・形式の名前は少なく保ち、文書に書いて固定しなければならない
+  （MUST）。形式の名前は `'wca'` と `'roudai'`（`wca-scramble.js` での形式の名前は `'new'`）とする。
+- セマンティック バージョニングに従わなければならない（MUST）。次を変えるのは、メジャー
+  バージョンを上げるときだけとする（MUST）。
+  - 公開の API（関数・オプション・形式の名前・返す値の形）
+  - 同じ乱数の列から出るスクランブル（乱数の使い方を含む）
+  - 上面の状態の並び順と、既定の配色の決め方
+- 内部の関数を公開してはならない（MUST NOT）。
+
+**なぜ**: 公開したものは利用者が頼りにするため、あとから変えにくい。seed から作り直した
+スクランブルや、上面の並び順も、利用者にとっては API の一部である。公開の面を小さく保てば、
+内部はあとから自由に直せる。
+
+### VII. 間違いはエラーにする
+
+- 読めない手順・知らない形式の名前・知らないオプション・関数でない乱数・0 以上 1 未満で
+  ない乱数の値・`crypto` の無い環境・`scheme` の不備（知らない面・知らない色・色の無い面）
+  などは、どこが悪いか分かるメッセージのエラーにしなければならない（MUST）。
+- 黙って無視したり、それらしい結果を返したり、既定の値に置き換えたりしてはならない
+  （MUST NOT）。
+
+**なぜ**: 間違った入力からそれらしいスクランブルや上面が出ると、利用者は誤りに気づけない。
+早く・はっきり失敗するほうが、原因を探す手間が小さい。
+
+### VIII. 必要なものだけ作る
+
+- 今の目的に要るものだけを作らなければならない（MUST）。それは次の 3 つである。
+  - スクランブルを作る（WCA 公式・Roudai 式）
+  - スクランブルの文字列を読む（どの形式かの判定と、読めないときのエラー）
+  - 手順を当てたあとの上面の状態（Pochmann 記法の手 `R++` `R--` `R+` `R-` `D++` `D--`
+    `D+` `D-` `U` `U'` を並べたものなら、2 つの形式に限らず受け付ける）
+- 次のものは、要ると決まるまで作ってはならない（MUST NOT）。記録用の短い形（サイトの
+  `encode` / `decode`）、前の新方式（`new66`）、DOM への書き出し（サイトの `render`）、
+  上面以外の状態の公開、崩れ具合の指標、ほかのパズル。
+- `encode` / `decode` を作ることになったら、サイトとまったく同じ文字列にしなければならない
+  （MUST。原則 I）。
+- ただし、あとで足せないような作り方（132 枚の状態を持たずに上面だけを決め打ちで計算する
+  など）は避けなければならない（MUST）。
+
+**なぜ**: 作るものが少ないほど、原則 I〜VII を守るための確認も少なくて済む。一方で、広げ方を
+最初から塞いでしまうと、あとで作り直しになる。
+
+### IX. 文書
+
+- README に、2 つの形式（サイトの名前との対応を含む）・乱数の渡し方・上面の状態の見方・
+  megaminx-image と組み合わせた使い方を、画像の例と一緒に書かなければならない（MUST）。
+- README の画像の例は、このパッケージと megaminx-image で作り直せなければならない（MUST）。
+  手で作った画像を置いてはならない（MUST NOT）。
+- 公開の README・API の名前・エラーのメッセージは英語とする（MUST）。仕様書・計画・
+  コミットメッセージなど開発の文書は日本語とする（MUST）。
+
+**なぜ**: npm の利用者は世界中にいるため、公開する部分は英語にする。例の画像をパッケージで
+作り直せれば、文書と実際の出力がずれない。開発の文書は、開発者がいちばん正確に書ける言葉で書く。
+
+## 前提と対象範囲
+
+- 作るもの: メガミンクスのスクランブル（WCA 公式・Roudai 式）と、それを当てたあとの上面の
+  状態（26 枚の色）を返す npm パッケージ。
+- 出どころ: Web サイト「Megaminx Image Editor」（リポジトリ roudai/MegaminxImageEditor）の
+  `js/wca-scramble.js` と `tools/scramble-sim.js`。Roudai 式の説明は
+  https://megaminx.roudai.net/scramble 。
+- megaminx-image との関係: 上面の画像は megaminx-image が描く（原則 III・IV）。このパッケージを
+  megaminx-image に入れないのは、乱数を使うことと、作るものの範囲が megaminx-image の原則
+  （乱数を使わない・最後の層だけ）と合わないから。megaminx-image は変えない。
+- 動く環境: Node.js（22.12 以上）とブラウザ（原則 III）。
+- 正とする基準: サイトのリポジトリから書き出した期待値（原則 I）と、上面の並び順については
+  megaminx-image の公開の API（原則 IV）。
+
+## 開発の流れと品質ゲート
+
+- 仕様（spec）・計画（plan）・タスク（tasks）を作るときは、この原則に合っているかを確かめ、
+  合わないところがあれば理由を書かなければならない（MUST）。計画では
+  「Constitution Check」と「Complexity Tracking」に書く。
+- 変更を取り込む前に、次がすべて通っていなければならない（MUST）。
+  - サイトから書き出した期待値のテスト（原則 I・V）
+  - 決まった乱数の列で決まったスクランブルになるテスト（原則 II）
+  - megaminx-image との照らし合わせのテスト（原則 IV）
+  - 読めない手順・間違った引数のエラーのテスト（原則 VII）
+  - 実行時の依存が megaminx-image だけであることの確認（原則 III）
+  - 公開の API・同じ乱数から出るスクランブル・上面の並び順を変えた場合は、メジャー
+    バージョンを上げる変更になっていること（原則 VI）
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+- この原則は、ほかの開発の取り決めより優先する。
+- 原則を変えるときは、変える理由と影響（既存の利用者・期待値への影響）を書き、原則の版を
+  上げなければならない（MUST）。変更はこのファイル冒頭の Sync Impact Report に残す。
+- 原則の版はセマンティック バージョニングで上げる。
+  - MAJOR: 原則を消す・意味を変えるなど、これまでと両立しない変更
+  - MINOR: 原則や節を足す、決まりを大きく広げる
+  - PATCH: 言い回しの修正・説明の追加など、意味を変えない変更
+- 原則 I に反してサイトと違う結果にする場合も、この手順で原則の変更として記録する。
+- レビューでは、変更がこの原則に合っているかを確かめる。
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+**Version**: 1.0.0 | **Ratified**: 2026-12-06 | **Last Amended**: 2026-12-06
